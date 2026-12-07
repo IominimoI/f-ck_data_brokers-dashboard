@@ -85,3 +85,5 @@ a { color: var(--blue); }
 table.grid { width: 100%; border-collapse: collapse; margin: .4rem 0; }
 table.grid th, table.grid td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 table.grid th { color: var(--dim); font-weight: 500; font-size: .85em; }
+.row > div { min-width: 0; }
+aside { overflow-x: hidden; }

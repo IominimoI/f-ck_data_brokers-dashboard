@@ -30,11 +30,15 @@ try:
 except ImportError:
     sys.exit('The dashboard needs Flask:  sudo apt install python3-flask   (or: pip install --user flask)')
 
-REPO = Path(os.environ.get('FDB_UPSTREAM') or Path(__file__).resolve().parent.parent)  # the f-ck_data_brokers checkout
-if not (REPO / 'src' / 'fuck_data_brokers').is_dir():
-    sys.exit(f'f*ck_data_brokers not found at {REPO}. Put this folder inside a checkout of '
-             'https://github.com/gary23w/f-ck_data_brokers, or set FDB_UPSTREAM to one.')
-sys.path.insert(0, str(REPO / 'src'))
+REPO = Path(os.environ.get('FDB_UPSTREAM') or Path(__file__).resolve().parent.parent)  # a clone or download of f-ck_data_brokers
+if (REPO / 'src' / 'fuck_data_brokers').is_dir():
+    sys.path.insert(0, str(REPO / 'src'))
+else:  # or installed with "pip install fuck-data-brokers"
+    try:
+        import fuck_data_brokers  # noqa: F401
+    except ImportError:
+        sys.exit(f'f*ck_data_brokers not found: not in {REPO}, and not installed with pip. Put this folder inside a clone or '
+                 'download of https://github.com/gary23w/f-ck_data_brokers, set FDB_UPSTREAM to one, or: pip install fuck-data-brokers')
 from fuck_data_brokers import addresses, clock, errors, formcheck, laws, mcp_server, outbound, records, replies, storage, tracker  # noqa: E402
 
 HOME = storage.home()
