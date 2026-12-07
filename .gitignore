@@ -1,0 +1,6 @@
+# personal notes and instructions, never published
+CLAUDE.md
+# Python
+__pycache__/
+*.pyc
+.venv/

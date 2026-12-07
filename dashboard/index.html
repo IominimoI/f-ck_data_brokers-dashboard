@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{csrf}}">
+<title>f*ck_data_brokers · dashboard</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand"><b>f*ck_data_brokers</b> dashboard <span id="who" class="dim"></span>
+    <span class="credit">unofficial companion to <a href="https://github.com/gary23w/f-ck_data_brokers" target="_blank" rel="noopener noreferrer">f*ck_data_brokers</a> by <a href="https://github.com/gary23w" target="_blank" rel="noopener noreferrer">gary23w</a></span></div>
+  <nav>
+    <button data-act="inbox" class="primary" title="Read new replies from your mailbox. They are held for you to review; nothing is acted on.">⇣ Fetch inbox</button>
+    <button data-act="paste" title="A reply you got some other way">✎ Paste reply</button>
+    <button data-act="letters" title="Write deletion letters for brokers not asked yet">✉ Write letters</button>
+    <button data-act="send" title="Send everything waiting, through your own mailbox">➤ Send</button>
+    <a class="button" href="/page/send" target="_blank" rel="noopener noreferrer" title="Upstream's send page: one button per email, from your own mail app">Send page ↗</a>
+    <button data-act="chase" title="Reminders for late brokers, where to complain about refusals">⏰ Chase</button>
+    <button data-act="forms" title="Brokers that want their web form filled in">☐ Forms</button>
+    <a class="button" href="/page/forms" target="_blank" rel="noopener noreferrer" title="Upstream's forms page: each form with your details to copy">Forms page ↗</a>
+    <button data-act="routine" title="Whole routine: refresh list, new letters, reminders, read inbox (held)">↻ Routine</button>
+    <button data-act="setup" title="Who you are: name, email, where you live">⚙ Setup</button>
+    <button data-act="brokerlist" title="Search the broker list, skip brokers, add one by hand">☰ Brokers</button>
+    <button data-act="extras" title="Free official steps for where you live; big tech's privacy pages">★ Extras</button>
+    <button data-act="rules" title="The phrases you taught it, and any that fight each other">☷ Your rules</button>
+    <button data-act="brokers" title="Download the newest broker list">⟳ Broker list</button>
+  </nav>
+</header>
+<div id="chips"></div>
+<main>
+  <aside>
+    <input id="search" type="search" placeholder="Search broker or req-…" autocomplete="off">
+    <section id="review"></section>
+    <section id="list"></section>
+  </aside>
+  <article id="pane"><div class="empty">Pick a reply to review or a request on the left.<br><br>
+    <span class="dot red"></span> problem, act now &nbsp; <span class="dot amber"></span> needs you &nbsp; <span class="dot blue"></span> waiting on them &nbsp;
+    <span class="dot green"></span> finished &nbsp; <span class="dot grey"></span> not sent yet<br><br>
+    <span class="credit">The work is done by <a href="https://github.com/gary23w/f-ck_data_brokers" target="_blank" rel="noopener noreferrer">f*ck_data_brokers</a>
+    by gary23w and contributors (MIT). By using it you accept <a href="https://github.com/gary23w/f-ck_data_brokers/blob/main/policy.md" target="_blank" rel="noopener noreferrer">its policy</a>:
+    you send the letters and you are responsible for them.</span></div></article>
+</main>
+<dialog id="dialog"><form method="dialog" id="dialog-form"></form></dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>
