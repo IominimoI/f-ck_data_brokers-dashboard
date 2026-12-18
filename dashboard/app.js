@@ -114,40 +114,47 @@ async function openHeld(id) {
   const reply = h('pre', { class: 'text reply', title: 'Select words here to teach them' }, item.text);
   const kind = h('select', {}, h('option', { value: '' }, 'it really means…'),
     ...Object.entries(data.kinds).map(([k, v]) => h('option', { value: k, title: v }, k.replace('_', ' ') + ' · ' + v.split('.')[0])));
-  const phrase = h('input', { placeholder: 'select 2-12 words in the reply above, or type them' });
+  const phrase = h('input', { placeholder: 'optional: select 2-12 words above, so such replies read right next time' });
   const verdict = h('div', {});
-  const teachBtn = h('button', { class: 'ok' }, 'Teach & accept');
+  const teachBtn = h('button', { class: 'ok' }, 'Accept as "…"');
   let checked = null;  // the inputs the result on screen was checked for
   const job = () => JSON.stringify([kind.value, phrase.value]);
+  const label = () => (phrase.value.trim() ? 'Teach & accept' : 'Accept as "' + (kind.value || '…') + '"');
   const teachBox = h('div', { class: 'box', hidden: true },
-    h('b', {}, 'It misread this reply'), h('p', { class: 'dim note' }, 'Pick what it really means and the words that say so. You see the result before anything is taught; the rule then reads such replies by itself.'),
+    h('b', {}, 'It misread this reply'), h('p', { class: 'dim note' }, 'Pick what it really means. Add the words that say so and the rule reads such replies by itself; ' +
+      'leave them empty to accept just this reply that way, teaching nothing. You see the result first.'),
     h('div', { class: 'teach' }, h('div', {}, h('label', {}, 'Meaning'), kind), h('div', {}, h('label', {}, 'Words from the reply'), phrase),
       h('button', { onclick: (e) => busy(e.target, check) }, 'Check')),
     verdict, h('div', { class: 'actions' }, teachBtn));
   reply.addEventListener('mouseup', () => {
     const s = String(window.getSelection()).replace(/\s+/g, ' ').trim().toLowerCase();
-    if (s) { phrase.value = s; teachBox.hidden = false; checked = null; }
+    if (s) { phrase.value = s; teachBox.hidden = false; checked = null; teachBtn.textContent = label(); }
   });
-  [kind, phrase].forEach((el) => el.addEventListener('input', () => { checked = null; teachBtn.textContent = 'Teach & accept'; }));
+  [kind, phrase].forEach((el) => el.addEventListener('input', () => { checked = null; teachBtn.textContent = label(); }));
 
   async function check() {
     if (!kind.value) throw new Error('Pick what the reply really means first.');
     const out = await api('/api/held/' + id + '/check', { kind: kind.value, phrase: phrase.value });
     const c = out.check;
+    if (!c) {
+      fill(verdict, h('div', { class: 'note good' }, 'Read as "' + kind.value + '" this once. Nothing is taught.'), previewBox(out.preview));
+      checked = out.preview.error ? 'blocked' : job();
+      return;
+    }
     fill(verdict, 
       c.works ? h('div', { class: 'note good' }, '✔ With this rule it reads as "' + c.reads_as + '".')
         : h('div', { class: 'note bad' }, '✘ It would still read as "' + c.reads_as + '". ',
-          c.beaten_by ? 'Your earlier rule ' + c.beaten_by[0] + ': "' + c.beaten_by[1] + '" matches first. Pick other words, or re-teach that phrase.'
+          c.beaten_by ? 'Your earlier rule ' + c.beaten_by[0] + ': "' + c.beaten_by[1] + '" matches first. Pick other words, re-teach that phrase, or empty the words to accept just this reply as "' + kind.value + '".'
             : c.phrase_found ? '' : 'Those words are not in the reply as the tool reads it (your own quoted letter and filler words are taken out). Copy them exactly.'),
       c.others.length ? h('div', { class: 'note warn' }, 'It also changes ' + c.others.length + ' other held reply(s): ' + c.others.map((o) => o.broker + ' ' + o.old + ' → ' + o.new).join('; ')) : null,
       previewBox(out.preview));
     checked = c.works ? job() : 'blocked';
   }
   teachBtn.onclick = () => busy(teachBtn, async () => {
-    if (checked === 'blocked') return toast('Those words don\'t work yet: see the red note above.', true);
+    if (checked === 'blocked') return toast('It can\'t be done as it stands: see the red note above.', true);
     if (checked !== job()) {
       await check();
-      if (checked === job()) teachBtn.textContent = '✔ Yes: teach "' + kind.value + '" and accept';
+      if (checked === job()) teachBtn.textContent = phrase.value.trim() ? '✔ Yes: teach "' + kind.value + '" and accept' : '✔ Yes: accept as "' + kind.value + '"';
       return;
     }
     const out = await api('/api/held/' + id + '/teach', { kind: kind.value, phrase: phrase.value });
@@ -168,7 +175,7 @@ async function openHeld(id) {
         if (preview.kind === 'unclear' && !arm(e.target, 'It only logs "unclear": click again to accept anyway')) return;
         busy(e.target, async () => done((await api('/api/held/' + id + '/accept', {})).result, item.ref));
       } }, '✔ Accept'),
-      h('button', { class: 'warn', onclick: () => { teachBox.hidden = false; kind.focus(); } }, '✎ It misread'),
+      h('button', { class: 'warn', onclick: () => { teachBox.hidden = false; teachBox.scrollIntoView({ behavior: 'smooth' }); kind.focus({ preventScroll: true }); } }, '✎ It misread'),
       h('button', { onclick: () => ask('Which request is this reply about?', [{ name: 'ref', label: 'req-… reference', value: item.ref }], async (v) => {
         await api('/api/held/' + id + '/move', v); await load(); openHeld(id);
       }) }, '↔ Other request'),

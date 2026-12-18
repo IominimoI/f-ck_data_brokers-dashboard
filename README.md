@@ -180,7 +180,9 @@ Options: `--port 8800` for another port (the default is 8765), `--no-browser` to
 - **⇣ Fetch inbox** reads new replies from your mailbox and **holds** them under *Replies to review*. Click one:
   - **✔ Accept** if the tool read it right. It then does what the preview showed.
   - **✎ It misread** if not. Select the words in their reply that say what it means, pick the meaning, click
-    **Teach & accept**: the first click shows the result, the second does it.
+    **Teach & accept**: the first click shows the result, the second does it. Leave the words empty and the button
+    becomes **Accept as "…"**: just this reply is read that way and nothing is taught. Use it when one of your
+    earlier rules matches the reply first.
   - **↔ Other request** if it is about a different request of yours. **✖ Dismiss** if it is not about your request.
 - **✎ Paste reply** for a reply you got some other way: it is held for review the same way.
 - Work down the 🟠 and 🔴 requests. Each request shows the buttons that fit it: send what waits, open or check their
